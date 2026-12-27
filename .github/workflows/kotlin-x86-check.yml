@@ -1,0 +1,48 @@
+name: kotlin-x86-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Machlator base branch
+        run: git clone --depth 1 -b x86-package https://github.com/a3080499571-cell/Machlator.git src
+
+      - name: Apply Kotlin x86 overlay
+        run: cp -a patches/. src/
+
+      - name: Toolchain cache
+        uses: actions/cache@v4
+        with:
+          path: src/.deps
+          key: apk-toolchain-v1
+
+      - name: Launcher string check
+        working-directory: src
+        run: python3 tools/launcher_strings.py
+
+      - name: Build APK (verification)
+        working-directory: src
+        env:
+          MACHLATOR_FULL_SPEED: "1"
+          MACHLATOR_PINNED_KOTLIN: "1"
+        run: python3 tools/build_apk.py --keep-version --accept-licenses
+
+      - name: Check libocerz.so is in the APK
+        working-directory: src
+        run: |
+          python3 - <<'PYEOF'
+          import zipfile
+          z = zipfile.ZipFile("work/Machlator.apk")
+          names = z.namelist()
+          assert "lib/arm64-v8a/libocerz.so" in names, "libocerz.so missing from the APK"
+          assert "assets/licenses/AArchX-LGPL-2.1.txt" in names, "AArchX licence missing from the APK"
+          print("OK: libocerz.so and AArchX licence in the APK")
+          PYEOF
