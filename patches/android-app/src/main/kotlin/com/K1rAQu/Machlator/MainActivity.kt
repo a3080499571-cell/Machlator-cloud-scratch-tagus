@@ -373,7 +373,7 @@ class MainActivity : Activity(), TurnedScreen {
             runOnUiThread {
                 if (isFinishing || isDestroyed || !dialog.isShowing) return@runOnUiThread
                 val runs = found?.result == StoreListing.ARM64 ||
-                    (found?.result == StoreListing.INTEL_ONLY && found?.reason == StoreListing.REASON_X86_64)
+                    (found?.result == StoreListing.INTEL_ONLY && found?.reason?.startsWith(StoreListing.REASON_X86_64) == true)
                 dialog.setMessage(note + "\n\n" + str(when {
                     found == null -> R.string.no_answer_from_steam
                     runs -> R.string.branch_will_run

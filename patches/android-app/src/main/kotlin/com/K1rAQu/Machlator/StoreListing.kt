@@ -77,7 +77,7 @@ object StoreListing {
         result == null -> if (declaredArm) State.DECLARED else if (failed) State.UNREAD else State.CHECKING
         wrapper.isNotEmpty() -> if (result == ARM64 && WrapperCheck.translatesForArm(wrapper, reason)) State.EON else State.WRAPPER
         result == ARM64 -> State.ARM
-        result == INTEL_ONLY && reason == REASON_X86_64 -> State.ARM
+        result == INTEL_ONLY && reason.startsWith(REASON_X86_64) -> State.ARM
         result == INTEL_ONLY -> if (declaredArm) State.CONFLICT else State.INTEL
         result == NO_MAC -> State.NO_FILES
         "not owned" in reason -> State.NOT_OWNED
